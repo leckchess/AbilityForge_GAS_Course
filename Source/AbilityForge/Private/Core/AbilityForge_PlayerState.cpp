@@ -3,6 +3,7 @@
 
 #include "Core/AbilityForge_PlayerState.h"
 
+#include "Abilities/Attributes/AbilityForge_AttributeSet.h"
 #include "Components/AbilityForge_ASC.h"
 
 AAbilityForge_PlayerState::AAbilityForge_PlayerState()
@@ -11,9 +12,23 @@ AAbilityForge_PlayerState::AAbilityForge_PlayerState()
 	AbilitySystemComponent->SetIsReplicated(true);
 	AbilitySystemComponent->SetReplicationMode(EGameplayEffectReplicationMode::Mixed);
 	SetNetUpdateFrequency(30.f);
+
+	AttributeSet = CreateDefaultSubobject<UAbilityForge_AttributeSet>(TEXT("AttributeSet"));
 }
 
 UAbilitySystemComponent* AAbilityForge_PlayerState::GetAbilitySystemComponent() const
 {
 	return AbilitySystemComponent;
+}
+
+void AAbilityForge_PlayerState::InitDefaultAttributes()
+{
+	if (!HasAuthority() || !AbilitySystemComponent || !DefaultAttributesEffects)
+	{
+		return;
+	}
+
+	FGameplayEffectContextHandle Context = AbilitySystemComponent->MakeEffectContext();
+	FGameplayEffectSpecHandle Spec = AbilitySystemComponent->MakeOutgoingSpec(DefaultAttributesEffects, 1.0f, Context);
+	AbilitySystemComponent->ApplyGameplayEffectSpecToSelf(*Spec.Data.Get());
 }

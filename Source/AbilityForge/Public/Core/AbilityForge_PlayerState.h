@@ -7,6 +7,8 @@
 #include "GameFramework/PlayerState.h"
 #include "AbilityForge_PlayerState.generated.h"
 
+class UGameplayEffect;
+class UAbilityForge_AttributeSet;
 class UAbilityForge_ASC;
 
 /**
@@ -21,8 +23,17 @@ public:
 	AAbilityForge_PlayerState();
 	virtual UAbilitySystemComponent* GetAbilitySystemComponent() const override;
 
+	void InitDefaultAttributes();
 protected:
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "AbilitySystem")
 	TObjectPtr<UAbilityForge_ASC> AbilitySystemComponent;
+
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "AbilitySystem")
+	TObjectPtr<UAbilityForge_AttributeSet> AttributeSet;
+
+	UPROPERTY(EditDefaultsOnly, Category="Attributes")
+	TSubclassOf<UGameplayEffect> DefaultAttributesEffects;
+
+	
 	
 };

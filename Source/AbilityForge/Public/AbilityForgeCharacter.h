@@ -7,6 +7,8 @@
 #include "GameFramework/Character.h"
 #include "AbilityForgeCharacter.generated.h"
 
+struct FOnAttributeChangeData;
+
 UCLASS()
 class ABILITYFORGE_API AAbilityForgeCharacter : public ACharacter, public IAbilitySystemInterface
 {
@@ -19,4 +21,6 @@ public:
 
 private:
 	void InitAbilitySystemComponentInfo();
+
+	void OnPlayerHealthChange(const FOnAttributeChangeData& Data);
 };
