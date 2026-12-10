@@ -7,6 +7,7 @@
 #include "GameFramework/PlayerState.h"
 #include "AbilityForge_PlayerState.generated.h"
 
+class UAbilityForge_GameplayAbilityBase;
 class UGameplayEffect;
 class UAbilityForge_AttributeSet;
 class UAbilityForge_ASC;
@@ -24,6 +25,9 @@ public:
 	virtual UAbilitySystemComponent* GetAbilitySystemComponent() const override;
 
 	void InitDefaultAttributes();
+
+	void GrandStartupAbilities();
+	
 protected:
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "AbilitySystem")
 	TObjectPtr<UAbilityForge_ASC> AbilitySystemComponent;
@@ -34,6 +38,9 @@ protected:
 	UPROPERTY(EditDefaultsOnly, Category="Attributes")
 	TSubclassOf<UGameplayEffect> DefaultAttributesEffects;
 
-	
+	UPROPERTY(EditDefaultsOnly, Category="GAS|Abilities")
+	TArray<TSubclassOf<UAbilityForge_GameplayAbilityBase>> StartupAbilities;
+
+	bool bStartupAbilitiesGranted = false;
 	
 };

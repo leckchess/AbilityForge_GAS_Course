@@ -7,6 +7,8 @@
 #include "GameFramework/Character.h"
 #include "AbilityForgeCharacter.generated.h"
 
+class UAbilityForge_GameplayAbilityBase;
+class UInputAction;
 struct FOnAttributeChangeData;
 
 UCLASS()
@@ -18,9 +20,18 @@ public:
 	virtual UAbilitySystemComponent* GetAbilitySystemComponent() const override;
 	virtual void PossessedBy(AController* NewController) override;
 	virtual void OnRep_PlayerState() override;
+	virtual void SetupPlayerInputComponent(UInputComponent* PlayerInputComponent) override;
 
 private:
 	void InitAbilitySystemComponentInfo();
-
 	void OnPlayerHealthChange(const FOnAttributeChangeData& Data);
+
+	void OnDashInput();
+
+protected:
+	UPROPERTY(EditDefaultsOnly, Category = "Input")
+	TObjectPtr<UInputAction> DashInputAction;
+	UPROPERTY(EditDefaultsOnly, Category = "GAS|ABility")
+	TSubclassOf<UAbilityForge_GameplayAbilityBase> DashAbility_Class;
+	
 };

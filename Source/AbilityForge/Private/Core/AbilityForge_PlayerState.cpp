@@ -3,6 +3,7 @@
 
 #include "Core/AbilityForge_PlayerState.h"
 
+#include "Abilities/Abilities/AbilityForge_GameplayAbilityBase.h"
 #include "Abilities/Attributes/AbilityForge_AttributeSet.h"
 #include "Components/AbilityForge_ASC.h"
 
@@ -31,4 +32,25 @@ void AAbilityForge_PlayerState::InitDefaultAttributes()
 	FGameplayEffectContextHandle Context = AbilitySystemComponent->MakeEffectContext();
 	FGameplayEffectSpecHandle Spec = AbilitySystemComponent->MakeOutgoingSpec(DefaultAttributesEffects, 1.0f, Context);
 	AbilitySystemComponent->ApplyGameplayEffectSpecToSelf(*Spec.Data.Get());
+}
+
+void AAbilityForge_PlayerState::GrandStartupAbilities()
+{
+	if (!HasAuthority() || !AbilitySystemComponent)
+	{
+		return;
+	}
+
+	for (const auto& Ability : StartupAbilities)
+	{
+		if (!Ability)
+		{
+			continue;
+		}
+
+		FGameplayAbilitySpec AbilitySpec(Ability,1);
+		AbilitySystemComponent->GiveAbility(AbilitySpec);
+	}
+
+	bStartupAbilitiesGranted = true;
 }
