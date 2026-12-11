@@ -17,6 +17,7 @@ class ABILITYFORGE_API AAbilityForgeCharacter : public ACharacter, public IAbili
 	GENERATED_BODY()
 
 public:
+	AAbilityForgeCharacter();
 	virtual UAbilitySystemComponent* GetAbilitySystemComponent() const override;
 	virtual void PossessedBy(AController* NewController) override;
 	virtual void OnRep_PlayerState() override;
@@ -27,11 +28,13 @@ private:
 	void OnPlayerHealthChange(const FOnAttributeChangeData& Data);
 
 	void OnDashInput();
+	void OnCrouchInputPressed();
+	void OnCrouchInputReleased();
 
 protected:
 	UPROPERTY(EditDefaultsOnly, Category = "Input")
 	TObjectPtr<UInputAction> DashInputAction;
-	UPROPERTY(EditDefaultsOnly, Category = "GAS|ABility")
-	TSubclassOf<UAbilityForge_GameplayAbilityBase> DashAbility_Class;
-	
+
+	UPROPERTY(EditDefaultsOnly, Category = "Input")
+	TObjectPtr<UInputAction> CrouchInputAction;
 };

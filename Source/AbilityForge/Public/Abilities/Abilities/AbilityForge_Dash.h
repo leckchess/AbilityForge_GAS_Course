@@ -14,6 +14,9 @@ class ABILITYFORGE_API UAbilityForge_Dash : public UAbilityForge_GameplayAbility
 {
 	GENERATED_BODY()
 
+public:
+	UAbilityForge_Dash();
+	
 protected:
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Dash")
 	float DashStrength = 1500.f;

@@ -6,7 +6,18 @@
 #include <filesystem>
 
 #include "AbilitySystemComponent.h"
+#include "Core/AbilityForgeGameplayTags.h"
 #include "GameFramework/Character.h"
+
+UAbilityForge_Dash::UAbilityForge_Dash()
+{
+	FGameplayTagContainer Tags = GetAssetTags();
+	Tags.AddTag(AbilityForgeTags::Ability_Movement_Dash);
+	SetAssetTags(Tags);
+
+	ActivationOwnedTags.AddTag(AbilityForgeTags::State_Dash);
+	ActivationBlockedTags.AddTag(AbilityForgeTags::State_Crouch);
+}
 
 void UAbilityForge_Dash::ActivateAbility(const FGameplayAbilitySpecHandle Handle, const FGameplayAbilityActorInfo* ActorInfo, const FGameplayAbilityActivationInfo ActivationInfo, const FGameplayEventData* TriggerEventData)
 {

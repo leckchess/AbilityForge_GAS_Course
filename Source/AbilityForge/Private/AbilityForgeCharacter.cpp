@@ -7,7 +7,17 @@
 #include "EnhancedInputComponent.h"
 #include "Abilities/Abilities/AbilityForge_GameplayAbilityBase.h"
 #include "Abilities/Attributes/AbilityForge_AttributeSet.h"
+#include "Components/AbilityForge_ASC.h"
+#include "Core/AbilityForgeGameplayTags.h"
 #include "Core/AbilityForge_PlayerState.h"
+#include "GameFramework/CharacterMovementComponent.h"
+
+AAbilityForgeCharacter::AAbilityForgeCharacter()
+{
+	GetCharacterMovement()->GetNavAgentPropertiesRef().bCanCrouch = true;
+	GetCharacterMovement()->SetCrouchedHalfHeight(50.0f);
+	GetCharacterMovement()->MaxWalkSpeedCrouched = 100.f;
+}
 
 UAbilitySystemComponent* AAbilityForgeCharacter::GetAbilitySystemComponent() const
 {
@@ -41,6 +51,9 @@ void AAbilityForgeCharacter::SetupPlayerInputComponent(UInputComponent* PlayerIn
 		if (DashInputAction)
 		{
 			EnhancedInput->BindAction(DashInputAction, ETriggerEvent::Started, this, &ThisClass::OnDashInput);
+			EnhancedInput->BindAction(CrouchInputAction, ETriggerEvent::Started, this, &ThisClass::OnCrouchInputPressed);
+			EnhancedInput->BindAction(CrouchInputAction, ETriggerEvent::Completed, this, &ThisClass::OnCrouchInputReleased);
+			EnhancedInput->BindAction(CrouchInputAction, ETriggerEvent::Canceled, this, &ThisClass::OnCrouchInputReleased);
 		}
 	}
 }
@@ -73,10 +86,41 @@ void AAbilityForgeCharacter::OnPlayerHealthChange(const FOnAttributeChangeData& 
 
 void AAbilityForgeCharacter::OnDashInput()
 {
-	if (!GetAbilitySystemComponent() || !DashAbility_Class)
+	if (!GetAbilitySystemComponent())
 	{
 		return;
 	}
 
-	GetAbilitySystemComponent()->TryActivateAbilityByClass(DashAbility_Class);
+	if (UAbilityForge_ASC* AF_ASC = Cast<UAbilityForge_ASC>(GetAbilitySystemComponent()))
+	{
+		AF_ASC->ActivateAbilityByTag(AbilityForgeTags::Ability_Movement_Dash);
+	}
+}
+
+void AAbilityForgeCharacter::OnCrouchInputPressed()
+{
+	if (!GetAbilitySystemComponent())
+	{
+		return;
+	}
+
+	if (UAbilityForge_ASC* AF_ASC = Cast<UAbilityForge_ASC>(GetAbilitySystemComponent()))
+	{
+		UE_LOG(LogTemp,Log,TEXT("Crouch Input Pressed"));
+		AF_ASC->ActivateAbilityByTag(AbilityForgeTags::Ability_Movement_Crouch);
+	}
+}
+
+void AAbilityForgeCharacter::OnCrouchInputReleased()
+{
+	if (!GetAbilitySystemComponent())
+	{
+		return;
+	}
+
+	if (UAbilityForge_ASC* AF_ASC = Cast<UAbilityForge_ASC>(GetAbilitySystemComponent()))
+	{
+		UE_LOG(LogTemp,Log,TEXT("Crouch Input Released"));
+		AF_ASC->CancelAbilityByTag(AbilityForgeTags::Ability_Movement_Crouch);
+	}
 }

@@ -13,5 +13,9 @@ UCLASS()
 class ABILITYFORGE_API UAbilityForge_ASC : public UAbilitySystemComponent
 {
 	GENERATED_BODY()
+
+public:
+	bool ActivateAbilityByTag(const FGameplayTag& AbilityTag);
+	void CancelAbilityByTag(const FGameplayTag& AbilityTag);
 	
 };
