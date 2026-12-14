@@ -7,6 +7,7 @@
 #include "GameFramework/Character.h"
 #include "AbilityForgeCharacter.generated.h"
 
+class UAbilityForgeHUDWidget;
 class UAbilityForge_GameplayAbilityBase;
 class UInputAction;
 struct FOnAttributeChangeData;
@@ -19,10 +20,14 @@ class ABILITYFORGE_API AAbilityForgeCharacter : public ACharacter, public IAbili
 public:
 	AAbilityForgeCharacter();
 	virtual UAbilitySystemComponent* GetAbilitySystemComponent() const override;
+
+protected:
 	virtual void PossessedBy(AController* NewController) override;
+	virtual void NotifyControllerChanged() override;
 	virtual void OnRep_PlayerState() override;
 	virtual void SetupPlayerInputComponent(UInputComponent* PlayerInputComponent) override;
-
+	virtual void EndPlay(const EEndPlayReason::Type EndPlayReason) override;
+	
 private:
 	void InitAbilitySystemComponentInfo();
 	void OnPlayerHealthChange(const FOnAttributeChangeData& Data);
@@ -31,10 +36,19 @@ private:
 	void OnCrouchInputPressed();
 	void OnCrouchInputReleased();
 
+	void CreateHUD();
+
 protected:
 	UPROPERTY(EditDefaultsOnly, Category = "Input")
 	TObjectPtr<UInputAction> DashInputAction;
 
 	UPROPERTY(EditDefaultsOnly, Category = "Input")
 	TObjectPtr<UInputAction> CrouchInputAction;
+
+	UPROPERTY(EditAnywhere, Category = "UI")
+	TSubclassOf<UAbilityForgeHUDWidget> HUDWidgetClass;
+
+private:
+	UPROPERTY()
+	TObjectPtr<UAbilityForgeHUDWidget> HUDWidget;
 };

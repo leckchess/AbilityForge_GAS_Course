@@ -26,3 +26,19 @@ void UAbilityForge_ASC::CancelAbilityByTag(const FGameplayTag& AbilityTag)
 	Tags.AddTag(AbilityTag);
 	CancelAbilities(&Tags);
 }
+
+void UAbilityForge_ASC::ApplyEffectToSelf(TSubclassOf<UGameplayEffect> Effect, int32 Level)
+{
+	if (!Effect || !IsOwnerActorAuthoritative())
+	{
+		return;
+	}
+	
+	FGameplayEffectContextHandle Context = MakeEffectContext();
+	FGameplayEffectSpecHandle Spec = MakeOutgoingSpec(Effect,Level, Context);
+
+	if (Spec.IsValid())
+	{
+		ApplyGameplayEffectSpecToSelf(*Spec.Data.Get());
+	}
+}

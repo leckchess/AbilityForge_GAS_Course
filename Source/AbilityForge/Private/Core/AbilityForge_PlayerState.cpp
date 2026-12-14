@@ -24,14 +24,27 @@ UAbilitySystemComponent* AAbilityForge_PlayerState::GetAbilitySystemComponent() 
 
 void AAbilityForge_PlayerState::InitDefaultAttributes()
 {
-	if (!HasAuthority() || !AbilitySystemComponent || !DefaultAttributesEffects)
+	if (!AbilitySystemComponent)
 	{
 		return;
 	}
 
-	FGameplayEffectContextHandle Context = AbilitySystemComponent->MakeEffectContext();
-	FGameplayEffectSpecHandle Spec = AbilitySystemComponent->MakeOutgoingSpec(DefaultAttributesEffects, 1.0f, Context);
-	AbilitySystemComponent->ApplyGameplayEffectSpecToSelf(*Spec.Data.Get());
+	AbilitySystemComponent->ApplyEffectToSelf(DefaultAttributesEffects);
+}
+
+void AAbilityForge_PlayerState::InitStartupGameEffects()
+{
+	if (!HasAuthority() || !AbilitySystemComponent || bStartupGameplayEffectsInitialized)
+	{
+		return;
+	}
+
+	for (const auto& Effect : StartupGameEffects)
+	{
+		AbilitySystemComponent->ApplyEffectToSelf(Effect);
+	}
+
+	bStartupGameplayEffectsInitialized = true;
 }
 
 void AAbilityForge_PlayerState::GrandStartupAbilities()

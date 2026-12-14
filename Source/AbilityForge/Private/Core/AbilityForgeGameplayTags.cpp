@@ -10,4 +10,6 @@ namespace  AbilityForgeTags
 
 	UE_DEFINE_GAMEPLAY_TAG(State_Dash, "State.Dash");
 	UE_DEFINE_GAMEPLAY_TAG(State_Crouch, "State.Crouch");
+	
+	UE_DEFINE_GAMEPLAY_TAG(Cooldown_Movement_Dash, "Cooldown.Movement.Dash");
 }

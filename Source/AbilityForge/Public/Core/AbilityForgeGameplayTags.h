@@ -11,4 +11,6 @@ namespace  AbilityForgeTags
 
 	UE_DECLARE_GAMEPLAY_TAG_EXTERN(State_Dash);
 	UE_DECLARE_GAMEPLAY_TAG_EXTERN(State_Crouch);
+
+	UE_DECLARE_GAMEPLAY_TAG_EXTERN(Cooldown_Movement_Dash);
 }

@@ -17,5 +17,6 @@ class ABILITYFORGE_API UAbilityForge_ASC : public UAbilitySystemComponent
 public:
 	bool ActivateAbilityByTag(const FGameplayTag& AbilityTag);
 	void CancelAbilityByTag(const FGameplayTag& AbilityTag);
+	void ApplyEffectToSelf(TSubclassOf<UGameplayEffect> Effect, int32 Level = 1);
 	
 };

@@ -25,6 +25,7 @@ public:
 	virtual UAbilitySystemComponent* GetAbilitySystemComponent() const override;
 
 	void InitDefaultAttributes();
+	void InitStartupGameEffects();
 
 	void GrandStartupAbilities();
 	
@@ -38,9 +39,12 @@ protected:
 	UPROPERTY(EditDefaultsOnly, Category="Attributes")
 	TSubclassOf<UGameplayEffect> DefaultAttributesEffects;
 
+	UPROPERTY(EditDefaultsOnly, Category="Attributes")
+	TArray<TSubclassOf<UGameplayEffect>> StartupGameEffects;
+
 	UPROPERTY(EditDefaultsOnly, Category="GAS|Abilities")
 	TArray<TSubclassOf<UAbilityForge_GameplayAbilityBase>> StartupAbilities;
 
 	bool bStartupAbilitiesGranted = false;
-	
+	bool bStartupGameplayEffectsInitialized = false;
 };

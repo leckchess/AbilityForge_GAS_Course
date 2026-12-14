@@ -11,12 +11,15 @@
 #include "Core/AbilityForgeGameplayTags.h"
 #include "Core/AbilityForge_PlayerState.h"
 #include "GameFramework/CharacterMovementComponent.h"
+#include "UI/AbilityForgeHUDWidget.h"
 
 AAbilityForgeCharacter::AAbilityForgeCharacter()
 {
 	GetCharacterMovement()->GetNavAgentPropertiesRef().bCanCrouch = true;
 	GetCharacterMovement()->SetCrouchedHalfHeight(50.0f);
 	GetCharacterMovement()->MaxWalkSpeedCrouched = 100.f;
+
+	HUDWidgetClass = UAbilityForgeHUDWidget::StaticClass();
 }
 
 UAbilitySystemComponent* AAbilityForgeCharacter::GetAbilitySystemComponent() const
@@ -33,7 +36,14 @@ void AAbilityForgeCharacter::PossessedBy(AController* NewController)
 	if (AAbilityForge_PlayerState* PS = Cast<AAbilityForge_PlayerState>(GetPlayerState()))
 	{
 		PS->InitDefaultAttributes();
+		PS->InitStartupGameEffects();
 	}
+}
+
+void AAbilityForgeCharacter::NotifyControllerChanged()
+{
+	Super::NotifyControllerChanged();
+	CreateHUD();
 }
 
 void AAbilityForgeCharacter::OnRep_PlayerState()
@@ -55,6 +65,17 @@ void AAbilityForgeCharacter::SetupPlayerInputComponent(UInputComponent* PlayerIn
 			EnhancedInput->BindAction(CrouchInputAction, ETriggerEvent::Completed, this, &ThisClass::OnCrouchInputReleased);
 			EnhancedInput->BindAction(CrouchInputAction, ETriggerEvent::Canceled, this, &ThisClass::OnCrouchInputReleased);
 		}
+	}
+}
+
+void AAbilityForgeCharacter::EndPlay(const EEndPlayReason::Type EndPlayReason)
+{
+	Super::EndPlay(EndPlayReason);
+
+	if (HUDWidget)
+	{
+		HUDWidget->RemoveFromParent();
+		HUDWidget = nullptr;
 	}
 }
 
@@ -122,5 +143,25 @@ void AAbilityForgeCharacter::OnCrouchInputReleased()
 	{
 		UE_LOG(LogTemp,Log,TEXT("Crouch Input Released"));
 		AF_ASC->CancelAbilityByTag(AbilityForgeTags::Ability_Movement_Crouch);
+	}
+}
+
+void AAbilityForgeCharacter::CreateHUD()
+{
+	if (HUDWidget || !HUDWidgetClass || !IsLocallyControlled())
+	{
+		return;
+	}
+
+	APlayerController* PC = Cast<APlayerController>(GetController());
+	if (!PC)
+	{
+		return;
+	}
+
+	HUDWidget = CreateWidget<UAbilityForgeHUDWidget>(PC, HUDWidgetClass);
+	if (HUDWidget)
+	{
+		HUDWidget->AddToViewport();
 	}
 }
