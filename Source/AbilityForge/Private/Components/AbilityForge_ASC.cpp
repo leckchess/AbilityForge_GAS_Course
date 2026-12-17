@@ -42,3 +42,73 @@ void UAbilityForge_ASC::ApplyEffectToSelf(TSubclassOf<UGameplayEffect> Effect, i
 		ApplyGameplayEffectSpecToSelf(*Spec.Data.Get());
 	}
 }
+
+void UAbilityForge_ASC::PressAbilityInput(const FGameplayTag& AbilityTag)
+{
+	if (!AbilityTag.IsValid())
+	{
+		return;
+	}
+
+	ABILITYLIST_SCOPE_LOCK()
+
+	for (FGameplayAbilitySpec& Spec : GetActivatableAbilities())
+	{
+		if (!Spec.Ability || !Spec.Ability->GetAssetTags().HasTagExact(AbilityTag))
+		{
+			continue;
+		}
+
+		Spec.InputPressed = true;
+
+		if (Spec.IsActive())
+		{
+			AbilitySpecInputPressed(Spec);
+			InvokeReplicatedEvent(
+				EAbilityGenericReplicatedEvent::InputPressed,
+				Spec.Handle,
+				Spec.GetPrimaryInstance()->GetCurrentActivationInfoRef().GetActivationPredictionKey()
+				);
+		}
+		else
+		{
+			TryActivateAbility(Spec.Handle);
+		}
+	}
+}
+
+void UAbilityForge_ASC::ReleaseAbilityInput(const FGameplayTag& AbilityTag)
+{
+	if (!AbilityTag.IsValid())
+	{
+		return;
+	}
+
+	ABILITYLIST_SCOPE_LOCK();
+
+	for (FGameplayAbilitySpec& Spec : GetActivatableAbilities())
+	{
+		if (!Spec.Ability || !Spec.Ability->GetAssetTags().HasTagExact(AbilityTag))
+		{
+			continue;
+		}
+
+		Spec.InputPressed = false;
+
+		if (!Spec.IsActive())
+		{
+			continue;
+		}
+
+		AbilitySpecInputReleased(Spec);
+
+		if (UGameplayAbility* Instance = Spec.GetPrimaryInstance())
+		{
+			InvokeReplicatedEvent(
+			EAbilityGenericReplicatedEvent::InputReleased,
+			Spec.Handle,
+			Instance->GetCurrentActivationInfoRef().GetActivationPredictionKey()
+			);
+		}
+	}
+}

@@ -64,6 +64,9 @@ void AAbilityForgeCharacter::SetupPlayerInputComponent(UInputComponent* PlayerIn
 			EnhancedInput->BindAction(CrouchInputAction, ETriggerEvent::Started, this, &ThisClass::OnCrouchInputPressed);
 			EnhancedInput->BindAction(CrouchInputAction, ETriggerEvent::Completed, this, &ThisClass::OnCrouchInputReleased);
 			EnhancedInput->BindAction(CrouchInputAction, ETriggerEvent::Canceled, this, &ThisClass::OnCrouchInputReleased);
+			EnhancedInput->BindAction(SprintInputAction, ETriggerEvent::Started, this, &ThisClass::OnSprintInputPressed);
+			EnhancedInput->BindAction(SprintInputAction, ETriggerEvent::Completed, this, &ThisClass::OnSprintInputReleased);
+			EnhancedInput->BindAction(SprintInputAction, ETriggerEvent::Canceled, this, &ThisClass::OnSprintInputReleased);
 		}
 	}
 }
@@ -127,8 +130,7 @@ void AAbilityForgeCharacter::OnCrouchInputPressed()
 
 	if (UAbilityForge_ASC* AF_ASC = Cast<UAbilityForge_ASC>(GetAbilitySystemComponent()))
 	{
-		UE_LOG(LogTemp,Log,TEXT("Crouch Input Pressed"));
-		AF_ASC->ActivateAbilityByTag(AbilityForgeTags::Ability_Movement_Crouch);
+		AF_ASC->PressAbilityInput(AbilityForgeTags::Ability_Movement_Crouch);
 	}
 }
 
@@ -141,8 +143,33 @@ void AAbilityForgeCharacter::OnCrouchInputReleased()
 
 	if (UAbilityForge_ASC* AF_ASC = Cast<UAbilityForge_ASC>(GetAbilitySystemComponent()))
 	{
-		UE_LOG(LogTemp,Log,TEXT("Crouch Input Released"));
-		AF_ASC->CancelAbilityByTag(AbilityForgeTags::Ability_Movement_Crouch);
+		AF_ASC->ReleaseAbilityInput(AbilityForgeTags::Ability_Movement_Crouch);
+	}
+}
+
+void AAbilityForgeCharacter::OnSprintInputPressed()
+{
+	if (!GetAbilitySystemComponent())
+	{
+		return;
+	}
+
+	if (UAbilityForge_ASC* AF_ASC = Cast<UAbilityForge_ASC>(GetAbilitySystemComponent()))
+	{
+		AF_ASC->PressAbilityInput(AbilityForgeTags::Ability_Movement_Sprint);
+	}
+}
+
+void AAbilityForgeCharacter::OnSprintInputReleased()
+{
+	if (!GetAbilitySystemComponent())
+	{
+		return;
+	}
+
+	if (UAbilityForge_ASC* AF_ASC = Cast<UAbilityForge_ASC>(GetAbilitySystemComponent()))
+	{
+		AF_ASC->ReleaseAbilityInput(AbilityForgeTags::Ability_Movement_Sprint);
 	}
 }
 

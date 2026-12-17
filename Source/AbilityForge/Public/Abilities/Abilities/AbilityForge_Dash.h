@@ -22,14 +22,17 @@ protected:
 	float DashStrength = 1500.f;
 
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Dash")
+	float DashDuration = 0.2f;
+
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Dash")
 	TObjectPtr<UAnimMontage> DashMontage;
 
 	virtual void ActivateAbility(const FGameplayAbilitySpecHandle Handle, const FGameplayAbilityActorInfo* ActorInfo, const FGameplayAbilityActivationInfo ActivationInfo, const FGameplayEventData* TriggerEventData) override;
-	virtual void EndAbility(const FGameplayAbilitySpecHandle Handle, const FGameplayAbilityActorInfo* ActorInfo, const FGameplayAbilityActivationInfo ActivationInfo, bool bReplicateEndAbility, bool bWasCancelled) override;
-
+	
 private:
-	TWeakObjectPtr<UAnimInstance> CachedAnimInstance;
+	UFUNCTION()
+	void OnDashCompleted();
 
 	UFUNCTION()
-	void OnDashMontageEnded(UAnimMontage* Montage, bool bInterrupted);
+	void OnDashInterrupted();
 };

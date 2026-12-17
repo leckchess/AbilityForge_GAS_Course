@@ -36,6 +36,9 @@ private:
 	void OnCrouchInputPressed();
 	void OnCrouchInputReleased();
 
+	void OnSprintInputPressed();
+	void OnSprintInputReleased();
+
 	void CreateHUD();
 
 protected:
@@ -44,6 +47,9 @@ protected:
 
 	UPROPERTY(EditDefaultsOnly, Category = "Input")
 	TObjectPtr<UInputAction> CrouchInputAction;
+
+	UPROPERTY(EditDefaultsOnly, Category = "Input")
+	TObjectPtr<UInputAction> SprintInputAction;
 
 	UPROPERTY(EditAnywhere, Category = "UI")
 	TSubclassOf<UAbilityForgeHUDWidget> HUDWidgetClass;

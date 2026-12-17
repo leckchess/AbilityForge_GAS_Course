@@ -18,5 +18,8 @@ public:
 	bool ActivateAbilityByTag(const FGameplayTag& AbilityTag);
 	void CancelAbilityByTag(const FGameplayTag& AbilityTag);
 	void ApplyEffectToSelf(TSubclassOf<UGameplayEffect> Effect, int32 Level = 1);
-	
+
+
+	void PressAbilityInput(const FGameplayTag& AbilityTag);
+	void ReleaseAbilityInput(const FGameplayTag& AbilityTag);
 };

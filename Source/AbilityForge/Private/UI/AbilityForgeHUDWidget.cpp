@@ -82,11 +82,17 @@ bool UAbilityForgeHUDWidget::TryBindToAbilitySystem()
 
 	BoundASC = ASC;
 
+	HealthChangedHandle = ASC->GetGameplayAttributeValueChangeDelegate(UAbilityForge_AttributeSet::GetHealthAttribute())
+		.AddUObject(this, &UAbilityForgeHUDWidget::OnHealthAttributeChanged);
+	MaxHealthChangedHandle = ASC->GetGameplayAttributeValueChangeDelegate(UAbilityForge_AttributeSet::GetMaxHealthAttribute())
+		.AddUObject(this, &UAbilityForgeHUDWidget::OnHealthAttributeChanged);
+
 	StaminaChangedHandle = ASC->GetGameplayAttributeValueChangeDelegate(UAbilityForge_AttributeSet::GetStaminaAttribute())
 		.AddUObject(this, &UAbilityForgeHUDWidget::OnStaminaAttributeChanged);
 	MaxStaminaChangedHandle = ASC->GetGameplayAttributeValueChangeDelegate(UAbilityForge_AttributeSet::GetMaxStaminaAttribute())
 		.AddUObject(this, &UAbilityForgeHUDWidget::OnStaminaAttributeChanged);
 
+	RefreshHealth();
 	RefreshStamina();
 	RefreshDashCooldown();
 	return true;
@@ -96,10 +102,17 @@ void UAbilityForgeHUDWidget::UnbindFromAbilitySystem()
 {
 	if (UAbilitySystemComponent* ASC = BoundASC.Get())
 	{
+		ASC->GetGameplayAttributeValueChangeDelegate(UAbilityForge_AttributeSet::GetHealthAttribute()).Remove(HealthChangedHandle);
+		ASC->GetGameplayAttributeValueChangeDelegate(UAbilityForge_AttributeSet::GetMaxHealthAttribute()).Remove(MaxHealthChangedHandle);
 		ASC->GetGameplayAttributeValueChangeDelegate(UAbilityForge_AttributeSet::GetStaminaAttribute()).Remove(StaminaChangedHandle);
 		ASC->GetGameplayAttributeValueChangeDelegate(UAbilityForge_AttributeSet::GetMaxStaminaAttribute()).Remove(MaxStaminaChangedHandle);
 	}
 	BoundASC.Reset();
+}
+
+void UAbilityForgeHUDWidget::OnHealthAttributeChanged(const FOnAttributeChangeData& Data)
+{
+	RefreshHealth();
 }
 
 void UAbilityForgeHUDWidget::OnStaminaAttributeChanged(const FOnAttributeChangeData& Data)
@@ -110,6 +123,31 @@ void UAbilityForgeHUDWidget::OnStaminaAttributeChanged(const FOnAttributeChangeD
 // ---------------------------------------------------------------------------
 // Refresh
 // ---------------------------------------------------------------------------
+
+void UAbilityForgeHUDWidget::RefreshHealth()
+{
+	const UAbilitySystemComponent* ASC = BoundASC.Get();
+	if (!ASC)
+	{
+		return;
+	}
+
+	const float Health = ASC->GetNumericAttribute(UAbilityForge_AttributeSet::GetHealthAttribute());
+	const float MaxHealth = ASC->GetNumericAttribute(UAbilityForge_AttributeSet::GetMaxHealthAttribute());
+	const float Percent = MaxHealth > 0.f ? FMath::Clamp(Health / MaxHealth, 0.f, 1.f) : 0.f;
+
+	if (HealthBar)
+	{
+		HealthBar->SetPercent(Percent);
+		HealthBar->SetFillColorAndOpacity(Percent <= LowHealthThreshold ? LowHealthColor : HealthColor);
+	}
+
+	if (HealthText)
+	{
+		HealthText->SetText(FText::FromString(FString::Printf(TEXT("HEALTH  %d / %d"),
+			FMath::RoundToInt(Health), FMath::RoundToInt(MaxHealth))));
+	}
+}
 
 void UAbilityForgeHUDWidget::RefreshStamina()
 {
@@ -182,8 +220,10 @@ void UAbilityForgeHUDWidget::RefreshDashCooldown()
 }
 
 // ---------------------------------------------------------------------------
-// Default layout (bottom-left):  [ DASH slot ]  STAMINA 100 / 100
-//                                               [=========bar=========]
+// Default layout (bottom-left):  [ DASH ]  HEALTH 100 / 100
+//                                [ slot ]  [=========bar=========]
+//                                          STAMINA 100 / 100
+//                                          [=========bar=========]
 // ---------------------------------------------------------------------------
 
 void UAbilityForgeHUDWidget::BuildDefaultLayout()
@@ -233,13 +273,36 @@ void UAbilityForgeHUDWidget::BuildDefaultLayout()
 		TextSlot->SetVerticalAlignment(VAlign_Center);
 	}
 
-	// --- Stamina: label above a horizontal bar ---
+	// --- Bars column: health on top, stamina below (label above each bar) ---
 	UVerticalBox* StaminaColumn = WidgetTree->ConstructWidget<UVerticalBox>(UVerticalBox::StaticClass(), TEXT("StaminaColumn"));
 	if (UHorizontalBoxSlot* ColumnSlot = Row->AddChildToHorizontalBox(StaminaColumn))
 	{
 		ColumnSlot->SetVerticalAlignment(VAlign_Bottom);
 	}
 
+	// --- Health ---
+	HealthText = WidgetTree->ConstructWidget<UTextBlock>(UTextBlock::StaticClass(), TEXT("HealthText"));
+	StyleText(HealthText, 14);
+	HealthText->SetText(FText::FromString(TEXT("HEALTH")));
+	if (UVerticalBoxSlot* TextSlot = StaminaColumn->AddChildToVerticalBox(HealthText))
+	{
+		TextSlot->SetPadding(FMargin(0.f, 0.f, 0.f, 4.f));
+	}
+
+	USizeBox* HealthSize = WidgetTree->ConstructWidget<USizeBox>(USizeBox::StaticClass(), TEXT("HealthBarSize"));
+	HealthSize->SetWidthOverride(280.f);
+	HealthSize->SetHeightOverride(18.f);
+	if (UVerticalBoxSlot* BarSlot = StaminaColumn->AddChildToVerticalBox(HealthSize))
+	{
+		BarSlot->SetPadding(FMargin(0.f, 0.f, 0.f, 8.f));
+	}
+
+	HealthBar = WidgetTree->ConstructWidget<UProgressBar>(UProgressBar::StaticClass(), TEXT("HealthBar"));
+	HealthBar->SetFillColorAndOpacity(HealthColor);
+	HealthBar->SetPercent(1.f);
+	HealthSize->AddChild(HealthBar);
+
+	// --- Stamina ---
 	StaminaText = WidgetTree->ConstructWidget<UTextBlock>(UTextBlock::StaticClass(), TEXT("StaminaText"));
 	StyleText(StaminaText, 14);
 	StaminaText->SetText(FText::FromString(TEXT("STAMINA")));
